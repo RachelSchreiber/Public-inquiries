@@ -1,0 +1,67 @@
+# Inquiries API Examples
+# This file demonstrates the usage of the Inquiries API endpoints
+
+@baseUrl = https://localhost:5001/api/inquiries
+
+### Get inquiries with paging (default: page 1, pageSize 10)
+GET {{baseUrl}}
+
+### Get inquiries with custom paging
+GET {{baseUrl}}?page=1&pageSize=5
+
+### Get inquiries filtered by department
+GET {{baseUrl}}?department=Sales
+
+### Get inquiries filtered by date range
+GET {{baseUrl}}?dateFrom=2025-01-01&dateTo=2025-12-31
+
+### Get inquiries with search term
+GET {{baseUrl}}?search=john
+
+### Get inquiries with multiple filters
+GET {{baseUrl}}?page=1&pageSize=5&department=Sales&dateFrom=2025-01-01&search=john
+
+### Get specific inquiry by ID
+GET {{baseUrl}}/550e8400-e29b-41d4-a716-446655440000
+
+### Create a new inquiry
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "name": "John Doe",
+  "phone": "123-456-7890",
+  "email": "john.doe@example.com",
+  "departments": ["Sales", "Marketing"],
+  "description": "I am interested in your services and would like to get more information about pricing and availability."
+}
+
+### Update an existing inquiry
+PUT {{baseUrl}}/550e8400-e29b-41d4-a716-446655440000
+Content-Type: application/json
+
+{
+  "name": "John Doe Updated",
+  "phone": "123-456-7890",
+  "email": "john.doe.updated@example.com",
+  "departments": ["Support"],
+  "description": "Updated inquiry description with additional requirements."
+}
+
+### Delete an inquiry
+DELETE {{baseUrl}}/550e8400-e29b-41d4-a716-446655440000
+
+### Example of invalid request (should return validation errors)
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "name": "",
+  "phone": "123-456-7890",
+  "email": "invalid-email",
+  "departments": [],
+  "description": ""
+}
+
+### Example of accessing non-existent inquiry (should return 404)
+GET {{baseUrl}}/00000000-0000-0000-0000-000000000000

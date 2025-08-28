@@ -1,0 +1,374 @@
+@use 'sass:map';
+@use '@angular/material' as mat;
+
+// Define custom theme palettes
+$primary-palette: mat.define-palette(mat.$blue-palette, 600, 300, 800);
+$accent-palette: mat.define-palette(mat.$light-blue-palette, A200, A100, A400);
+$warn-palette: mat.define-palette(mat.$red-palette);
+
+// Create theme configuration
+$theme: mat.define-theme((
+  color: (
+    theme-type: light,
+    primary: $primary-palette,
+    tertiary: $accent-palette,
+    use-system-variables: true,
+  ),
+  typography: (
+    brand-family: 'Roboto, "Helvetica Neue", sans-serif',
+    plain-family: 'Roboto, "Helvetica Neue", sans-serif',
+  ),
+  density: (
+    scale: 0,
+  )
+));
+
+// Include the theme
+html {
+  @include mat.all-component-themes($theme);
+  @include mat.typography-hierarchy($theme);
+}
+
+body {
+  // Default the application to a light color theme. This can be changed to
+  // `dark` to enable the dark color theme, or to `light dark` to defer to the
+  // user's system settings.
+  color-scheme: light;
+
+  // Set a default background, font and text colors for the application using
+  // Angular Material's system-level CSS variables. Learn more about these
+  // variables at https://material.angular.dev/guide/system-variables
+  background-color: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-medium);
+
+  // Reset the user agent margin.
+  margin: 0;
+}
+
+/* You can add global styles to this file, and also import other style files */
+
+html, body { height: 100%; }
+body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+
+// Responsive breakpoints
+$breakpoints: (
+  xs: 0px,
+  sm: 576px,
+  md: 768px,
+  lg: 992px,
+  xl: 1200px,
+  xxl: 1400px
+);
+
+// Responsive mixins
+@mixin respond-to($breakpoint) {
+  @if map.has-key($breakpoints, $breakpoint) {
+    @media (min-width: map.get($breakpoints, $breakpoint)) {
+      @content;
+    }
+  } @else {
+    @warn "Unknown breakpoint: #{$breakpoint}";
+  }
+}
+
+@mixin respond-below($breakpoint) {
+  @if map.has-key($breakpoints, $breakpoint) {
+    @media (max-width: calc(#{map.get($breakpoints, $breakpoint)} - 1px)) {
+      @content;
+    }
+  } @else {
+    @warn "Unknown breakpoint: #{$breakpoint}";
+  }
+}
+
+// Global responsive utilities
+.container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1rem;
+  
+  @include respond-to(sm) {
+    padding: 0 1.5rem;
+  }
+  
+  @include respond-to(lg) {
+    padding: 0 2rem;
+  }
+}
+
+.container-fluid {
+  width: 100%;
+  padding: 0 1rem;
+  
+  @include respond-to(sm) {
+    padding: 0 1.5rem;
+  }
+}
+
+// Responsive spacing utilities
+.p-xs { padding: 0.5rem; }
+.p-sm { padding: 1rem; }
+.p-md { padding: 1.5rem; }
+.p-lg { padding: 2rem; }
+.p-xl { padding: 3rem; }
+
+.m-xs { margin: 0.5rem; }
+.m-sm { margin: 1rem; }
+.m-md { margin: 1.5rem; }
+.m-lg { margin: 2rem; }
+.m-xl { margin: 3rem; }
+
+// Responsive text utilities
+.text-center { text-align: center; }
+.text-left { text-align: left; }
+.text-right { text-align: right; }
+
+@include respond-below(md) {
+  .text-center-mobile { text-align: center; }
+  .text-left-mobile { text-align: left; }
+}
+
+@include respond-to(md) {
+  .text-center-desktop { text-align: center; }
+  .text-left-desktop { text-align: left; }
+  .text-right-desktop { text-align: right; }
+}
+
+// Responsive display utilities
+.d-none { display: none; }
+.d-block { display: block; }
+.d-flex { display: flex; }
+.d-grid { display: grid; }
+
+@include respond-below(md) {
+  .d-none-mobile { display: none; }
+  .d-block-mobile { display: block; }
+  .d-flex-mobile { display: flex; }
+}
+
+@include respond-to(md) {
+  .d-none-desktop { display: none; }
+  .d-block-desktop { display: block; }
+  .d-flex-desktop { display: flex; }
+}
+
+// Flex utilities
+.flex-column { flex-direction: column; }
+.flex-row { flex-direction: row; }
+.flex-wrap { flex-wrap: wrap; }
+.flex-nowrap { flex-wrap: nowrap; }
+
+.justify-start { justify-content: flex-start; }
+.justify-center { justify-content: center; }
+.justify-end { justify-content: flex-end; }
+.justify-between { justify-content: space-between; }
+.justify-around { justify-content: space-around; }
+
+.align-start { align-items: flex-start; }
+.align-center { align-items: center; }
+.align-end { align-items: flex-end; }
+.align-stretch { align-items: stretch; }
+
+// Responsive flex utilities
+@include respond-below(md) {
+  .flex-column-mobile { flex-direction: column; }
+  .flex-row-mobile { flex-direction: row; }
+  .justify-center-mobile { justify-content: center; }
+}
+
+@include respond-to(md) {
+  .flex-column-desktop { flex-direction: column; }
+  .flex-row-desktop { flex-direction: row; }
+  .justify-between-desktop { justify-content: space-between; }
+}
+
+// Grid utilities
+.grid-1 { display: grid; grid-template-columns: 1fr; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); }
+
+.gap-xs { gap: 0.5rem; }
+.gap-sm { gap: 1rem; }
+.gap-md { gap: 1.5rem; }
+.gap-lg { gap: 2rem; }
+
+// Width utilities
+.w-full { width: 100%; }
+.w-auto { width: auto; }
+.w-fit { width: fit-content; }
+
+// Custom Angular Material responsive utilities
+.mat-form-field-responsive {
+  width: 100%;
+  
+  @include respond-to(md) {
+    width: auto;
+    min-width: 200px;
+  }
+}
+
+.mat-button-responsive {
+  width: 100%;
+  min-height: 48px;
+  
+  @include respond-to(md) {
+    width: auto;
+    min-height: 36px;
+  }
+}
+
+// Touch-friendly targets for mobile
+@include respond-below(md) {
+  .mat-mdc-button,
+  .mat-mdc-unelevated-button,
+  .mat-mdc-raised-button,
+  .mat-mdc-outlined-button {
+    min-height: 48px;
+    padding: 0 16px;
+  }
+  
+  .mat-mdc-icon-button {
+    width: 48px;
+    height: 48px;
+  }
+  
+  .mat-mdc-form-field {
+    .mat-mdc-form-field-infix {
+      min-height: 48px;
+    }
+  }
+}
+);
+
+// Media query mixins
+@mixin media-breakpoint-up($name) {
+  $min: map.get($breakpoints, $name);
+  @if $min != 0 {
+    @media (min-width: $min) {
+      @content;
+    }
+  } @else {
+    @content;
+  }
+}
+
+@mixin media-breakpoint-down($name) {
+  $max: map.get($breakpoints, $name) - 0.02px;
+  @media (max-width: $max) {
+    @content;
+  }
+}
+
+// Container classes
+.container {
+  width: 100%;
+  padding-right: 15px;
+  padding-left: 15px;
+  margin-right: auto;
+  margin-left: auto;
+
+  @include media-breakpoint-up(sm) {
+    max-width: 540px;
+  }
+
+  @include media-breakpoint-up(md) {
+    max-width: 720px;
+  }
+
+  @include media-breakpoint-up(lg) {
+    max-width: 960px;
+  }
+
+  @include media-breakpoint-up(xl) {
+    max-width: 1140px;
+  }
+
+  @include media-breakpoint-up(xxl) {
+    max-width: 1320px;
+  }
+}
+
+.container-fluid {
+  width: 100%;
+  padding-right: 15px;
+  padding-left: 15px;
+  margin-right: auto;
+  margin-left: auto;
+}
+
+// Responsive utilities
+.d-none {
+  display: none !important;
+}
+
+.d-block {
+  display: block !important;
+}
+
+.d-flex {
+  display: flex !important;
+}
+
+.justify-content-center {
+  justify-content: center !important;
+}
+
+.align-items-center {
+  align-items: center !important;
+}
+
+.text-center {
+  text-align: center !important;
+}
+
+// Responsive display utilities
+@each $breakpoint, $value in $breakpoints {
+  @if $value != 0 {
+    @include media-breakpoint-up($breakpoint) {
+      .d-#{$breakpoint}-none {
+        display: none !important;
+      }
+      .d-#{$breakpoint}-block {
+        display: block !important;
+      }
+      .d-#{$breakpoint}-flex {
+        display: flex !important;
+      }
+    }
+  }
+}
+
+// Basic layout helpers
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  margin-right: -15px;
+  margin-left: -15px;
+}
+
+.col {
+  flex-basis: 0;
+  flex-grow: 1;
+  max-width: 100%;
+  padding-right: 15px;
+  padding-left: 15px;
+}
+
+// Global snackbar styles
+.success-snackbar {
+  background-color: #4caf50 !important;
+  color: white !important;
+}
+
+.error-snackbar {
+  background-color: #f44336 !important;
+  color: white !important;
+}
+
+.warning-snackbar {
+  background-color: #ff9800 !important;
+  color: white !important;
+}

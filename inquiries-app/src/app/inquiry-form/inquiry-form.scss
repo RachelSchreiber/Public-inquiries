@@ -1,0 +1,230 @@
+.inquiry-form-container {
+  padding: 1rem;
+  max-width: 800px;
+  margin: 0 auto;
+  
+  @media (min-width: 768px) {
+    padding: 2rem 1rem;
+  }
+  
+  @media (min-width: 1024px) {
+    padding: 2rem 0;
+  }
+}
+
+.inquiry-form-card {
+  margin: 0 auto;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  border-radius: 12px;
+  
+  @media (max-width: 480px) {
+    border-radius: 8px;
+    margin: 0;
+  }
+  
+  mat-card-header {
+    padding-bottom: 1rem;
+    
+    @media (max-width: 480px) {
+      text-align: center;
+    }
+    
+    mat-card-title {
+      font-size: 1.25rem;
+      font-weight: 500;
+      color: var(--mat-sys-primary);
+      
+      @media (min-width: 768px) {
+        font-size: 1.5rem;
+      }
+    }
+    
+    mat-card-subtitle {
+      font-size: 0.875rem;
+      color: var(--mat-sys-on-surface-variant);
+      margin-top: 0.5rem;
+      
+      @media (min-width: 768px) {
+        font-size: 0.95rem;
+      }
+    }
+  }
+}
+
+.inquiry-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  
+  @media (max-width: 480px) {
+    gap: 1rem;
+  }
+  
+  // CSS Grid for Contact Information
+  .form-grid {
+    display: grid;
+    gap: 1rem;
+    
+    @media (max-width: 480px) {
+      gap: 0.75rem;
+    }
+  }
+  
+  .contact-grid {
+    // Mobile: Single column
+    grid-template-columns: 1fr;
+    grid-template-areas: 
+      "name"
+      "phone" 
+      "email";
+    
+    // Tablet: Two columns
+    @media (min-width: 768px) {
+      grid-template-columns: 1fr 1fr;
+      grid-template-areas: 
+        "name name"
+        "phone email";
+      gap: 1.5rem;
+    }
+    
+    // Desktop: Optimized layout
+    @media (min-width: 1024px) {
+      grid-template-columns: 2fr 1fr 2fr;
+      grid-template-areas: 
+        "name phone email";
+    }
+  }
+  
+  // Grid area assignments
+  .name-field { grid-area: name; }
+  .phone-field { grid-area: phone; }
+  .email-field { grid-area: email; }
+  
+  // Full width fields
+  .departments-field,
+  .full-width {
+    width: 100%;
+  }
+  
+  mat-form-field {
+    font-size: 14px;
+    
+    mat-label {
+      font-weight: 500;
+    }
+    
+    // Improved touch targets for mobile
+    @media (max-width: 768px) {
+      .mat-mdc-form-field-infix {
+        min-height: 48px;
+      }
+    }
+  }
+  
+  textarea {
+    resize: vertical;
+    min-height: 100px;
+    
+    @media (min-width: 768px) {
+      min-height: 120px;
+    }
+  }
+}
+
+.form-actions {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  
+  // Mobile: Stack buttons vertically
+  @media (max-width: 480px) {
+    flex-direction: column;
+    gap: 0.75rem;
+    
+    button {
+      width: 100%;
+      min-height: 48px;
+    }
+  }
+  
+  // Tablet and up: Horizontal layout
+  @media (min-width: 481px) {
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+  
+  // Desktop: Side by side
+  @media (min-width: 768px) {
+    flex-wrap: nowrap;
+  }
+  
+  .submit-button {
+    min-width: 140px;
+    height: 40px;
+    font-weight: 500;
+    
+    @media (max-width: 480px) {
+      min-width: unset;
+      height: 48px;
+      order: 1; // Submit button first on mobile
+    }
+    
+    &:disabled {
+      opacity: 0.6;
+    }
+  }
+  
+  .reset-button {
+    min-width: 120px;
+    height: 40px;
+    
+    @media (max-width: 480px) {
+      min-width: unset;
+      height: 48px;
+      order: 2; // Reset button second on mobile
+    }
+  }
+}
+
+// Custom snackbar styles (global)
+:host ::ng-deep {
+  .success-snackbar {
+    background-color: var(--mat-sys-primary);
+    color: var(--mat-sys-on-primary);
+  }
+  
+  .error-snackbar {
+    background-color: var(--mat-sys-error);
+    color: var(--mat-sys-on-error);
+  }
+  
+  .warning-snackbar {
+    background-color: var(--mat-sys-tertiary);
+    color: var(--mat-sys-on-tertiary);
+  }
+}
+
+// Responsive adjustments
+@media (max-width: 768px) {
+  .inquiry-form-container {
+    padding: 1rem;
+  }
+  
+  .inquiry-form-card {
+    margin: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .inquiry-form-container {
+    padding: 0.5rem;
+  }
+  
+  .inquiry-form {
+    gap: 0.75rem;
+  }
+  
+  .form-actions {
+    margin-top: 1rem;
+  }
+}

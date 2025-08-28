@@ -1,0 +1,290 @@
+<div class="page-container">
+  <div class="content-wrapper">
+    <div class="container">
+      <div class="monthly-report-container">
+        
+        <!-- Header Section -->
+        <div class="report-header text-center animate-slide-up">
+          <h1 class="gradient-text">Monthly Inquiry Reports</h1>
+          <p class="lead">View inquiry statistics by department with month-over-month and year-over-year comparisons</p>
+        </div>
+
+        <!-- Filters Section -->
+        <div class="filters-section animate-fade-in">
+          <div class="mat-mdc-card glass-effect">
+            <div class="mat-mdc-card-header">
+              <h3 class="mat-mdc-card-title">
+                <span class="mat-icon">filter_list</span>
+                Report Filters
+              </h3>
+            </div>
+            <div class="mat-mdc-card-content">
+              <form [formGroup]="filterForm" (ngSubmit)="onFilterChange()" class="filters-form">
+                <div class="filters-grid">
+                  <div class="filter-group">
+                    <mat-form-field appearance="outline" class="modern-field">
+                      <mat-label>Year</mat-label>
+                      <mat-select formControlName="year" (selectionChange)="onFilterChange()">
+                        <mat-option *ngFor="let year of years" [value]="year">
+                          {{ year }}
+                        </mat-option>
+                      </mat-select>
+                      <mat-icon matPrefix>calendar_today</mat-icon>
+                    </mat-form-field>
+                  </div>
+
+                  <div class="filter-group">
+                    <mat-form-field appearance="outline" class="modern-field">
+                      <mat-label>Month</mat-label>
+                      <mat-select formControlName="month" (selectionChange)="onFilterChange()">
+                        <mat-option *ngFor="let month of months" [value]="month.value">
+                          {{ month.name }}
+                        </mat-option>
+                      </mat-select>
+                      <mat-icon matPrefix>date_range</mat-icon>
+                    </mat-form-field>
+                  </div>
+
+                  <div class="filter-group">
+                    <button mat-raised-button 
+                            color="primary" 
+                            type="button"
+                            (click)="loadReportData()"
+                            [disabled]="loading()"
+                            class="refresh-button modern-button">
+                      <mat-icon>refresh</mat-icon>
+                      <span class="button-text">Refresh Data</span>
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- Loading Spinner -->
+        <div *ngIf="loading()" class="loading-container animate-fade-in">
+          <div class="loading-content">
+            <mat-spinner diameter="60" color="primary"></mat-spinner>
+            <p class="loading-text">Loading report data...</p>
+          </div>
+        </div>
+
+        <!-- Error Message -->
+        <div *ngIf="error()" class="error-container animate-fade-in">
+          <div class="mat-mdc-card glass-effect error-card">
+            <div class="mat-mdc-card-content">
+              <div class="error-content text-center">
+                <mat-icon color="warn" class="error-icon">error</mat-icon>
+                <h3>Oops! Something went wrong</h3>
+                <p class="error-message">{{ error() }}</p>
+                <button mat-raised-button color="primary" (click)="loadReportData()" class="modern-button">
+                  <mat-icon>refresh</mat-icon>
+                  Try Again
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Desktop Table View -->
+        <div *ngIf="!loading() && !error() && reportData().length > 0" class="table-section desktop-only animate-fade-in delay-1">
+          <div class="mat-mdc-card glass-effect">
+            <div class="mat-mdc-card-header">
+              <h3 class="mat-mdc-card-title">
+                <span class="mat-icon">analytics</span>
+                Department Performance - 
+                {{ getMonthName(filterForm.get('month')!.value) }} {{ filterForm.get('year')!.value }}
+              </h3>
+            </div>
+            
+            <div class="mat-mdc-card-content">
+              <div class="table-wrapper">
+                <table mat-table [dataSource]="reportData()" class="modern-table">
+                  <!-- Department Column -->
+                  <ng-container matColumnDef="department">
+                    <th mat-header-cell *matHeaderCellDef class="header-cell">
+                      <span class="mat-icon">business</span>
+                      Department
+                    </th>
+                    <td mat-cell *matCellDef="let item" class="department-cell">
+                      {{ item.department }}
+                    </td>
+                  </ng-container>
+
+                  <!-- Current Month Column -->
+                  <ng-container matColumnDef="currentMonthTickets">
+                    <th mat-header-cell *matHeaderCellDef class="header-cell text-center">
+                      <span class="mat-icon">today</span>
+                      Current Month
+                    </th>
+                    <td mat-cell *matCellDef="let item" class="number-cell primary-metric">
+                      <span class="metric-badge primary">{{ item.currentMonthTickets }}</span>
+                    </td>
+                  </ng-container>
+
+                  <!-- Previous Month Column -->
+                  <ng-container matColumnDef="previousMonthTickets">
+                    <th mat-header-cell *matHeaderCellDef class="header-cell text-center">
+                      <span class="mat-icon">skip_previous</span>
+                      Previous Month
+                    </th>
+                    <td mat-cell *matCellDef="let item" class="number-cell">
+                      <span class="metric-badge">{{ item.previousMonthTickets }}</span>
+                    </td>
+                  </ng-container>
+
+                  <!-- Last Year Column -->
+                  <ng-container matColumnDef="lastYearTickets">
+                    <th mat-header-cell *matHeaderCellDef class="header-cell text-center">
+                      <span class="mat-icon">history</span>
+                      Last Year
+                    </th>
+                    <td mat-cell *matCellDef="let item" class="number-cell">
+                      <span class="metric-badge">{{ item.lastYearTickets }}</span>
+                    </td>
+                  </ng-container>
+
+                  <!-- Diff from Previous Month Column -->
+                  <ng-container matColumnDef="diffFromPrevMonth">
+                    <th mat-header-cell *matHeaderCellDef class="header-cell text-center">
+                      <span class="mat-icon">compare_arrows</span>
+                      vs Prev Month
+                    </th>
+                    <td mat-cell *matCellDef="let item" class="comparison-cell">
+                      <div class="diff-indicator" [class]="getDiffClass(item.diffFromPrevMonth)">
+                        <mat-icon class="diff-icon">{{ getDiffIcon(item.diffFromPrevMonth) }}</mat-icon>
+                        <div class="diff-values">
+                          <span class="diff-amount">{{ formatDiff(item.diffFromPrevMonth) }}</span>
+                          <small class="diff-percentage">({{ formatPercentage(item.currentMonthTickets, item.previousMonthTickets) }})</small>
+                        </div>
+                      </div>
+                    </td>
+                  </ng-container>
+
+                  <!-- Diff from Last Year Column -->
+                  <ng-container matColumnDef="diffFromLastYear">
+                    <th mat-header-cell *matHeaderCellDef class="header-cell text-center">
+                      <span class="mat-icon">trending_up</span>
+                      vs Last Year
+                    </th>
+                    <td mat-cell *matCellDef="let item" class="comparison-cell">
+                      <div class="diff-indicator" [class]="getDiffClass(item.diffFromLastYear)">
+                        <mat-icon class="diff-icon">{{ getDiffIcon(item.diffFromLastYear) }}</mat-icon>
+                        <div class="diff-values">
+                          <span class="diff-amount">{{ formatDiff(item.diffFromLastYear) }}</span>
+                          <small class="diff-percentage">({{ formatPercentage(item.currentMonthTickets, item.lastYearTickets) }})</small>
+                        </div>
+                      </div>
+                    </td>
+                  </ng-container>
+
+                  <tr mat-header-row *matHeaderRowDef="displayedColumns" class="modern-header-row"></tr>
+                  <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="modern-data-row"></tr>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mobile Card View -->
+        <div *ngIf="!loading() && !error() && reportData().length > 0" class="mobile-section mobile-only animate-fade-in delay-2">
+          <div class="mobile-header">
+            <h3 class="gradient-text">
+              <span class="mat-icon">phone_android</span>
+              {{ getMonthName(filterForm.get('month')!.value) }} {{ filterForm.get('year')!.value }} Report
+            </h3>
+          </div>
+          
+          <div class="mobile-cards-grid">
+            <div *ngFor="let item of reportData()" class="mat-mdc-card glass-effect mobile-report-card">
+              <div class="mat-mdc-card-header">
+                <h4 class="mat-mdc-card-title">
+                  <span class="mat-icon">business</span>
+                  {{ item.department }}
+                </h4>
+              </div>
+              
+              <div class="mat-mdc-card-content">
+                <div class="mobile-metrics">
+                  <div class="metric-row highlight">
+                    <span class="metric-label">
+                      <span class="mat-icon">today</span>
+                      Current Month:
+                    </span>
+                    <span class="metric-value primary-metric">{{ item.currentMonthTickets }}</span>
+                  </div>
+                  
+                  <div class="metric-row">
+                    <span class="metric-label">
+                      <span class="mat-icon">skip_previous</span>
+                      Previous Month:
+                    </span>
+                    <span class="metric-value">{{ item.previousMonthTickets }}</span>
+                  </div>
+                  
+                  <div class="metric-row">
+                    <span class="metric-label">
+                      <span class="mat-icon">history</span>
+                      Last Year:
+                    </span>
+                    <span class="metric-value">{{ item.lastYearTickets }}</span>
+                  </div>
+                  
+                  <div class="metric-divider"></div>
+                  
+                  <div class="metric-row comparison">
+                    <span class="metric-label">
+                      <span class="mat-icon">compare_arrows</span>
+                      vs Previous:
+                    </span>
+                    <span class="metric-value comparison-value" [class]="getDiffClass(item.diffFromPrevMonth)">
+                      <mat-icon class="comparison-icon">{{ getDiffIcon(item.diffFromPrevMonth) }}</mat-icon>
+                      <span class="comparison-text">
+                        {{ formatDiff(item.diffFromPrevMonth) }}
+                        <small>({{ formatPercentage(item.currentMonthTickets, item.previousMonthTickets) }})</small>
+                      </span>
+                    </span>
+                  </div>
+                  
+                  <div class="metric-row comparison">
+                    <span class="metric-label">
+                      <span class="mat-icon">trending_up</span>
+                      vs Last Year:
+                    </span>
+                    <span class="metric-value comparison-value" [class]="getDiffClass(item.diffFromLastYear)">
+                      <mat-icon class="comparison-icon">{{ getDiffIcon(item.diffFromLastYear) }}</mat-icon>
+                      <span class="comparison-text">
+                        {{ formatDiff(item.diffFromLastYear) }}
+                        <small>({{ formatPercentage(item.currentMonthTickets, item.lastYearTickets) }})</small>
+                      </span>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- No Data Message -->
+        <div *ngIf="!loading() && !error() && reportData().length === 0" class="no-data-section animate-fade-in">
+          <div class="mat-mdc-card glass-effect no-data-card">
+            <div class="mat-mdc-card-content">
+              <div class="no-data-content text-center">
+                <mat-icon class="no-data-icon">assessment</mat-icon>
+                <h3>No Data Available</h3>
+                <p>No report data found for the selected month and year.</p>
+                <p class="help-text">Try selecting a different month or year, or refresh the data.</p>
+                <button mat-raised-button color="primary" (click)="loadReportData()" class="modern-button">
+                  <mat-icon>refresh</mat-icon>
+                  Refresh Data
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+      </div>
+    </div>
+  </div>
+</div>

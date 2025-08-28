@@ -1,0 +1,141 @@
+<div class="page-container">
+  <div class="content-wrapper">
+    <div class="container">
+      <div class="inquiry-form-container animate-slide-up">
+        <div class="mat-mdc-card glass-effect">
+          <div class="mat-mdc-card-header text-center">
+            <h2 class="mat-mdc-card-title gradient-text">Submit an Inquiry</h2>
+            <p class="mat-mdc-card-subtitle">Fill out the form below and we'll get back to you soon</p>
+          </div>
+
+          <div class="mat-mdc-card-content">
+            <form [formGroup]="inquiryForm" (ngSubmit)="onSubmit()" class="modern-form">
+              
+              <!-- Contact Information Grid -->
+              <div class="form-section">
+                <h3 class="section-title">
+                  <span class="mat-icon">person</span>
+                  Contact Information
+                </h3>
+                <div class="form-grid contact-grid">
+                  <!-- Name Field -->
+                  <div class="form-field">
+                    <mat-form-field appearance="outline" class="modern-field">
+                      <mat-label>Full Name *</mat-label>
+                      <input matInput 
+                             formControlName="name" 
+                             placeholder="Enter your full name">
+                      <mat-icon matPrefix>account_circle</mat-icon>
+                      <mat-error *ngIf="inquiryForm.get('name')?.touched && inquiryForm.get('name')?.errors">
+                        {{ getErrorMessage('name') }}
+                      </mat-error>
+                    </mat-form-field>
+                  </div>
+
+                  <!-- Phone Field -->
+                  <div class="form-field">
+                    <mat-form-field appearance="outline" class="modern-field">
+                      <mat-label>Phone Number *</mat-label>
+                      <input matInput 
+                             formControlName="phone" 
+                             placeholder="Enter your phone number"
+                             type="tel">
+                      <mat-icon matPrefix>phone</mat-icon>
+                      <mat-error *ngIf="inquiryForm.get('phone')?.touched && inquiryForm.get('phone')?.errors">
+                        {{ getErrorMessage('phone') }}
+                      </mat-error>
+                    </mat-form-field>
+                  </div>
+
+                  <!-- Email Field -->
+                  <div class="form-field">
+                    <mat-form-field appearance="outline" class="modern-field">
+                      <mat-label>Email Address *</mat-label>
+                      <input matInput 
+                             formControlName="email" 
+                             placeholder="Enter your email address"
+                             type="email">
+                      <mat-icon matPrefix>email</mat-icon>
+                      <mat-error *ngIf="inquiryForm.get('email')?.touched && inquiryForm.get('email')?.errors">
+                        {{ getErrorMessage('email') }}
+                      </mat-error>
+                    </mat-form-field>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Departments Section -->
+              <div class="form-section">
+                <h3 class="section-title">
+                  <span class="mat-icon">business</span>
+                  Department Selection
+                </h3>
+                <div class="form-field full-width">
+                  <mat-form-field appearance="outline" class="modern-field">
+                    <mat-label>Departments *</mat-label>
+                    <mat-select formControlName="departments" multiple>
+                      <mat-option *ngFor="let dept of departments" [value]="dept.value">
+                        {{ dept.label }}
+                      </mat-option>
+                    </mat-select>
+                    <mat-icon matPrefix>domain</mat-icon>
+                    <mat-error *ngIf="inquiryForm.get('departments')?.touched && inquiryForm.get('departments')?.errors">
+                      {{ getErrorMessage('departments') }}
+                    </mat-error>
+                  </mat-form-field>
+                </div>
+              </div>
+
+              <!-- Description Section -->
+              <div class="form-section">
+                <h3 class="section-title">
+                  <span class="mat-icon">description</span>
+                  Inquiry Details
+                </h3>
+                <div class="form-field full-width">
+                  <mat-form-field appearance="outline" class="modern-field">
+                    <mat-label>Description *</mat-label>
+                    <textarea matInput 
+                              formControlName="description"
+                              placeholder="Please describe your inquiry in detail"
+                              rows="5">
+                    </textarea>
+                    <mat-icon matPrefix>edit_note</mat-icon>
+                    <mat-error *ngIf="inquiryForm.get('description')?.touched && inquiryForm.get('description')?.errors">
+                      {{ getErrorMessage('description') }}
+                    </mat-error>
+                  </mat-form-field>
+                </div>
+              </div>
+
+              <!-- Submit Actions -->
+              <div class="form-actions">
+                <button mat-raised-button 
+                        color="primary" 
+                        type="submit"
+                        [disabled]="isSubmitting"
+                        class="submit-button modern-button">
+                  <mat-icon>send</mat-icon>
+                  <span *ngIf="!isSubmitting">Submit Inquiry</span>
+                  <span *ngIf="isSubmitting">
+                    <mat-icon class="spinner">hourglass_empty</mat-icon>
+                    Submitting...
+                  </span>
+                </button>
+                
+                <button mat-outlined-button 
+                        type="button"
+                        (click)="inquiryForm.reset()"
+                        [disabled]="isSubmitting"
+                        class="reset-button modern-button">
+                  <mat-icon>refresh</mat-icon>
+                  Reset Form
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
